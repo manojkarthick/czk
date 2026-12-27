@@ -66,7 +66,9 @@ def load_duplicate_groups(pretty_json_path: Path) -> list[list[dict[str, Any]]]:
     groups: list[list[dict[str, Any]]] = []
     for index, raw_group in enumerate(raw_data, start=1):
         if not isinstance(raw_group, list):
-            raise ValueError(f"Expected group #{index} to be an array in {pretty_json_path}.")
+            raise ValueError(
+                f"Expected group #{index} to be an array in {pretty_json_path}."
+            )
         parsed_group: list[dict[str, Any]] = []
         for item_index, raw_item in enumerate(raw_group, start=1):
             if not isinstance(raw_item, dict):
@@ -97,7 +99,9 @@ def _path_value(item: dict[str, Any]) -> str:
     """
     path = item.get("path")
     if not isinstance(path, str) or not path:
-        raise ValueError("Each duplicate record must include a non-empty string 'path'.")
+        raise ValueError(
+            "Each duplicate record must include a non-empty string 'path'."
+        )
     return path
 
 
@@ -207,7 +211,9 @@ def delete_marked_files(rows: list[DuplicateRow]) -> list[str]:
     failures: list[str] = []
     for row in rows:
         if not Path(row.file_to_keep).is_file():
-            failures.append(f"Skipped group {row.index}: keeper missing: {row.file_to_keep}")
+            failures.append(
+                f"Skipped group {row.index}: keeper missing: {row.file_to_keep}"
+            )
             continue
         for path in row.files_to_remove:
             if not Path(path).exists():
@@ -234,7 +240,9 @@ def write_csv(rows: list[DuplicateRow], csv_path: Path) -> None:
                 {
                     "index": row.index,
                     "file_to_keep": row.file_to_keep,
-                    "files_to_remove": json.dumps(row.files_to_remove, ensure_ascii=False),
+                    "files_to_remove": json.dumps(
+                        row.files_to_remove, ensure_ascii=False
+                    ),
                     "count": row.count,
                 }
             )
@@ -275,7 +283,9 @@ def visual_row_from_duplicate_row(row: DuplicateRow) -> DuplicateVisualRow:
     )
 
 
-def build_summary(total_found: int, duplicate_groups: int, rows: list[DuplicateRow]) -> MediaSummary:
+def build_summary(
+    total_found: int, duplicate_groups: int, rows: list[DuplicateRow]
+) -> MediaSummary:
     """Compute per-media summary metrics from counted files and duplicate rows.
 
     Args:
@@ -322,7 +332,7 @@ def _parse_int(value: str, default: int) -> int:
     """
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return default
 
 

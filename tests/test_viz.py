@@ -4,13 +4,19 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
-from czk_tool.report import DuplicateRow, DuplicateVisualRow, MediaSummary, build_visual_rows_from_csv, write_csv
-from czk_tool.viz import MediaItemMetadata, VizMediaSection, VizRunContext, build_html_report
+from czk_tool.report import (
+    DuplicateRow,
+    DuplicateVisualRow,
+    MediaSummary,
+    build_visual_rows_from_csv,
+    write_csv,
+)
+from czk_tool.viz import (
+    MediaItemMetadata,
+    VizMediaSection,
+    VizRunContext,
+    build_html_report,
+)
 
 
 class VizReportTests(unittest.TestCase):
@@ -106,7 +112,9 @@ class VizReportTests(unittest.TestCase):
                 ),
             ]
 
-            html_report = build_html_report(run_context=run_context, media_sections=sections)
+            html_report = build_html_report(
+                run_context=run_context, media_sections=sections
+            )
 
         self.assertIn("czk viz report", html_report)
         self.assertIn("Run Mode", html_report)
@@ -119,11 +127,26 @@ class VizReportTests(unittest.TestCase):
         self.assertIn('id="theme-toggle"', html_report)
         self.assertIn("Light mode", html_report)
         self.assertIn("function czkToggleTheme()", html_report)
-        self.assertIn("function czkApplyCardView(sectionId, inputId, sizeSelectId, pageStatusId, firstBtnId, prevBtnId, nextBtnId, lastBtnId, pageDelta)", html_report)
-        self.assertIn("function czkFilterCards(sectionId, inputId, sizeSelectId, pageStatusId, firstBtnId, prevBtnId, nextBtnId, lastBtnId)", html_report)
-        self.assertIn("function czkChangePage(sectionId, inputId, sizeSelectId, pageStatusId, firstBtnId, prevBtnId, nextBtnId, lastBtnId, pageDelta)", html_report)
-        self.assertIn("function czkJumpPage(sectionId, inputId, sizeSelectId, pageStatusId, firstBtnId, prevBtnId, nextBtnId, lastBtnId, target)", html_report)
-        self.assertIn("function czkClearCardSearch(sectionId, inputId, sizeSelectId, pageStatusId, firstBtnId, prevBtnId, nextBtnId, lastBtnId)", html_report)
+        self.assertIn(
+            "function czkApplyCardView(sectionId, inputId, sizeSelectId, pageStatusId, firstBtnId, prevBtnId, nextBtnId, lastBtnId, pageDelta)",
+            html_report,
+        )
+        self.assertIn(
+            "function czkFilterCards(sectionId, inputId, sizeSelectId, pageStatusId, firstBtnId, prevBtnId, nextBtnId, lastBtnId)",
+            html_report,
+        )
+        self.assertIn(
+            "function czkChangePage(sectionId, inputId, sizeSelectId, pageStatusId, firstBtnId, prevBtnId, nextBtnId, lastBtnId, pageDelta)",
+            html_report,
+        )
+        self.assertIn(
+            "function czkJumpPage(sectionId, inputId, sizeSelectId, pageStatusId, firstBtnId, prevBtnId, nextBtnId, lastBtnId, target)",
+            html_report,
+        )
+        self.assertIn(
+            "function czkClearCardSearch(sectionId, inputId, sizeSelectId, pageStatusId, firstBtnId, prevBtnId, nextBtnId, lastBtnId)",
+            html_report,
+        )
         self.assertIn("function czkOpenBackground(event)", html_report)
         self.assertIn("Scanner Exit Code: 0", html_report)
         self.assertIn('class="results-section"', html_report)
@@ -140,12 +163,30 @@ class VizReportTests(unittest.TestCase):
         self.assertIn(">Next</button>", html_report)
         self.assertIn(">Last</button>", html_report)
         self.assertIn("Page 1 of 1", html_report)
-        self.assertIn("czkFilterCards('dup-cards-images-1', 'dup-cards-images-1-search', 'dup-cards-images-1-page-size', 'dup-cards-images-1-page-status', 'dup-cards-images-1-page-first', 'dup-cards-images-1-page-prev', 'dup-cards-images-1-page-next', 'dup-cards-images-1-page-last')", html_report)
-        self.assertIn("czkFilterCards('dup-cards-videos-2', 'dup-cards-videos-2-search', 'dup-cards-videos-2-page-size', 'dup-cards-videos-2-page-status', 'dup-cards-videos-2-page-first', 'dup-cards-videos-2-page-prev', 'dup-cards-videos-2-page-next', 'dup-cards-videos-2-page-last')", html_report)
-        self.assertIn("czkClearCardSearch('dup-cards-images-1', 'dup-cards-images-1-search', 'dup-cards-images-1-page-size', 'dup-cards-images-1-page-status', 'dup-cards-images-1-page-first', 'dup-cards-images-1-page-prev', 'dup-cards-images-1-page-next', 'dup-cards-images-1-page-last')", html_report)
-        self.assertIn("czkChangePage('dup-cards-images-1', 'dup-cards-images-1-search', 'dup-cards-images-1-page-size', 'dup-cards-images-1-page-status', 'dup-cards-images-1-page-first', 'dup-cards-images-1-page-prev', 'dup-cards-images-1-page-next', 'dup-cards-images-1-page-last', -1)", html_report)
-        self.assertIn("czkJumpPage('dup-cards-images-1', 'dup-cards-images-1-search', 'dup-cards-images-1-page-size', 'dup-cards-images-1-page-status', 'dup-cards-images-1-page-first', 'dup-cards-images-1-page-prev', 'dup-cards-images-1-page-next', 'dup-cards-images-1-page-last', 'first')", html_report)
-        self.assertIn("czkJumpPage('dup-cards-images-1', 'dup-cards-images-1-search', 'dup-cards-images-1-page-size', 'dup-cards-images-1-page-status', 'dup-cards-images-1-page-first', 'dup-cards-images-1-page-prev', 'dup-cards-images-1-page-next', 'dup-cards-images-1-page-last', 'last')", html_report)
+        self.assertIn(
+            "czkFilterCards('dup-cards-images-1', 'dup-cards-images-1-search', 'dup-cards-images-1-page-size', 'dup-cards-images-1-page-status', 'dup-cards-images-1-page-first', 'dup-cards-images-1-page-prev', 'dup-cards-images-1-page-next', 'dup-cards-images-1-page-last')",
+            html_report,
+        )
+        self.assertIn(
+            "czkFilterCards('dup-cards-videos-2', 'dup-cards-videos-2-search', 'dup-cards-videos-2-page-size', 'dup-cards-videos-2-page-status', 'dup-cards-videos-2-page-first', 'dup-cards-videos-2-page-prev', 'dup-cards-videos-2-page-next', 'dup-cards-videos-2-page-last')",
+            html_report,
+        )
+        self.assertIn(
+            "czkClearCardSearch('dup-cards-images-1', 'dup-cards-images-1-search', 'dup-cards-images-1-page-size', 'dup-cards-images-1-page-status', 'dup-cards-images-1-page-first', 'dup-cards-images-1-page-prev', 'dup-cards-images-1-page-next', 'dup-cards-images-1-page-last')",
+            html_report,
+        )
+        self.assertIn(
+            "czkChangePage('dup-cards-images-1', 'dup-cards-images-1-search', 'dup-cards-images-1-page-size', 'dup-cards-images-1-page-status', 'dup-cards-images-1-page-first', 'dup-cards-images-1-page-prev', 'dup-cards-images-1-page-next', 'dup-cards-images-1-page-last', -1)",
+            html_report,
+        )
+        self.assertIn(
+            "czkJumpPage('dup-cards-images-1', 'dup-cards-images-1-search', 'dup-cards-images-1-page-size', 'dup-cards-images-1-page-status', 'dup-cards-images-1-page-first', 'dup-cards-images-1-page-prev', 'dup-cards-images-1-page-next', 'dup-cards-images-1-page-last', 'first')",
+            html_report,
+        )
+        self.assertIn(
+            "czkJumpPage('dup-cards-images-1', 'dup-cards-images-1-search', 'dup-cards-images-1-page-size', 'dup-cards-images-1-page-status', 'dup-cards-images-1-page-first', 'dup-cards-images-1-page-prev', 'dup-cards-images-1-page-next', 'dup-cards-images-1-page-last', 'last')",
+            html_report,
+        )
         self.assertIn("Show all", html_report)
         self.assertIn("Collapse all", html_report)
         self.assertIn("Group:</strong>", html_report)
@@ -162,9 +203,9 @@ class VizReportTests(unittest.TestCase):
         self.assertIn('class="dup-cards" data-page="1"', html_report)
         self.assertIn('data-search="keep-image.jpg remove-image.jpg"', html_report)
         self.assertIn("<img ", html_report)
-        self.assertIn("<video controls preload=\"metadata\" muted>", html_report)
+        self.assertIn('<video controls preload="metadata" muted>', html_report)
         self.assertIn(">Open</a>", html_report)
-        self.assertIn("onclick=\"return czkOpenBackground(event)\"", html_report)
+        self.assertIn('onclick="return czkOpenBackground(event)"', html_report)
         self.assertIn("Size:</strong>", html_report)
         self.assertIn("Modified:</strong>", html_report)
         self.assertIn("Resolution:</strong>", html_report)
@@ -182,7 +223,10 @@ class VizReportTests(unittest.TestCase):
                     DuplicateRow(
                         index=1,
                         file_to_keep="/tmp/folder/<bad>&keep.jpg",
-                        files_to_remove=["/tmp/folder/remove 1.jpg", "/tmp/folder/remove 2.jpg"],
+                        files_to_remove=[
+                            "/tmp/folder/remove 1.jpg",
+                            "/tmp/folder/remove 2.jpg",
+                        ],
                         count=2,
                     ),
                     DuplicateRow(
@@ -194,7 +238,9 @@ class VizReportTests(unittest.TestCase):
                 ],
                 csv_path,
             )
-            visual_rows, total_rows, shown_rows = build_visual_rows_from_csv(csv_path, top=1)
+            visual_rows, total_rows, shown_rows = build_visual_rows_from_csv(
+                csv_path, top=1
+            )
             section = VizMediaSection(
                 media="images",
                 command_preview="czkawka_cli image --dry-run",
@@ -289,11 +335,14 @@ class VizReportTests(unittest.TestCase):
         )
 
         self.assertIn("Page 1 of 2", report)
-        self.assertIn('data-group-index="26" data-search="item-26.jpg item-26-dup.jpg" hidden', report)
+        self.assertIn(
+            'data-group-index="26" data-search="item-26.jpg item-26-dup.jpg" hidden',
+            report,
+        )
         self.assertIn(">First</button>", report)
         self.assertIn(">Last</button>", report)
         self.assertNotIn(
-            'id="dup-cards-images-1-page-next" class="control-btn" onclick="czkChangePage(\'dup-cards-images-1\', \'dup-cards-images-1-search\', \'dup-cards-images-1-page-size\', \'dup-cards-images-1-page-status\', \'dup-cards-images-1-page-first\', \'dup-cards-images-1-page-prev\', \'dup-cards-images-1-page-next\', \'dup-cards-images-1-page-last\', 1)" disabled>Next</button>',
+            "id=\"dup-cards-images-1-page-next\" class=\"control-btn\" onclick=\"czkChangePage('dup-cards-images-1', 'dup-cards-images-1-search', 'dup-cards-images-1-page-size', 'dup-cards-images-1-page-status', 'dup-cards-images-1-page-first', 'dup-cards-images-1-page-prev', 'dup-cards-images-1-page-next', 'dup-cards-images-1-page-last', 1)\" disabled>Next</button>",
             report,
         )
 

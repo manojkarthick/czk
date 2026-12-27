@@ -85,7 +85,9 @@ def _media_for_extension(extension: str) -> MediaType | None:
     return None
 
 
-def collect_media_inventory(target_dir: Path, media_targets: list[MediaType]) -> list[MediaInventoryRow]:
+def collect_media_inventory(
+    target_dir: Path, media_targets: list[MediaType]
+) -> list[MediaInventoryRow]:
     """Collect file inventory metadata for selected media classes.
 
     Args:
@@ -138,7 +140,7 @@ def _parse_int(value: str, default: int) -> int:
     """
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return default
 
 
@@ -160,7 +162,9 @@ def _parse_remove_list(raw_value: str) -> list[str]:
     return [str(item) for item in value]
 
 
-def build_expanded_rows(csv_path: Path, media_type: MediaType) -> list[ExpandedDuplicateRow]:
+def build_expanded_rows(
+    csv_path: Path, media_type: MediaType
+) -> list[ExpandedDuplicateRow]:
     """Expand duplicate groups into one row per removable file.
 
     Args:
@@ -210,15 +214,21 @@ def build_json_rows(report_json_path: Path) -> list[JsonDuplicateRow]:
     try:
         raw_data = json.loads(report_json_path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
-        raise RuntimeError(f"Invalid JSON report file: {report_json_path} ({exc})") from exc
+        raise RuntimeError(
+            f"Invalid JSON report file: {report_json_path} ({exc})"
+        ) from exc
 
     if not isinstance(raw_data, list):
-        raise RuntimeError(f"Expected top-level array in report JSON: {report_json_path}")
+        raise RuntimeError(
+            f"Expected top-level array in report JSON: {report_json_path}"
+        )
 
     json_rows: list[JsonDuplicateRow] = []
     for group_index, raw_group in enumerate(raw_data, start=1):
         if not isinstance(raw_group, list):
-            raise RuntimeError(f"Expected array group at index {group_index} in {report_json_path}")
+            raise RuntimeError(
+                f"Expected array group at index {group_index} in {report_json_path}"
+            )
 
         for item_index, raw_item in enumerate(raw_group, start=1):
             if not isinstance(raw_item, dict):
@@ -256,7 +266,9 @@ def build_json_rows(report_json_path: Path) -> list[JsonDuplicateRow]:
     return json_rows
 
 
-def _write_csv(path: Path, fieldnames: list[str], rows: list[dict[str, object]]) -> None:
+def _write_csv(
+    path: Path, fieldnames: list[str], rows: list[dict[str, object]]
+) -> None:
     """Write row dictionaries to CSV with a fixed header order.
 
     Args:

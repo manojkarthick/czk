@@ -39,7 +39,12 @@ jobs:
           fi
 
       - name: Build package
-        run: uv build
+        run: uv build --no-sources
+
+      - name: Verify built wheel
+        run: |
+          uv tool install dist/*.whl --force
+          czk --help
 
       - name: Publish to PyPI
         if: env.PYPI_VERSION_EXISTS != 'true'

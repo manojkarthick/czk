@@ -4,13 +4,8 @@ import io
 import unittest
 from pathlib import Path
 
-import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
-from czk_tool.report import DuplicatePreviewRow, MediaSummary
 from czk_tool.rendering import RenderConfig, Renderer, format_command_shell
+from czk_tool.report import DuplicatePreviewRow, MediaSummary
 
 
 class RenderingTests(unittest.TestCase):
@@ -31,7 +26,13 @@ class RenderingTests(unittest.TestCase):
         renderer.render_media_header(
             media="images",
             mode="test",
-            command=["/opt/homebrew/bin/czkawka_cli", "image", "-d", "/tmp/data", "--dry-run"],
+            command=[
+                "/opt/homebrew/bin/czkawka_cli",
+                "image",
+                "-d",
+                "/tmp/data",
+                "--dry-run",
+            ],
         )
         renderer.render_exit_code(0)
         renderer.render_summary(
@@ -138,7 +139,9 @@ class RenderingTests(unittest.TestCase):
             RenderConfig(no_color=True, stdout_is_tty=False, terminal_width=140),
             file=wide_buffer,
         )
-        wide_renderer.render_preview_table(preview_rows=[row], shown_rows=1, total_rows=1)
+        wide_renderer.render_preview_table(
+            preview_rows=[row], shown_rows=1, total_rows=1
+        )
         wide_output = wide_buffer.getvalue()
         self.assertIn("index", wide_output)
         self.assertIn("first_remove", wide_output)
@@ -148,7 +151,9 @@ class RenderingTests(unittest.TestCase):
             RenderConfig(no_color=True, stdout_is_tty=False, terminal_width=100),
             file=medium_buffer,
         )
-        medium_renderer.render_preview_table(preview_rows=[row], shown_rows=1, total_rows=1)
+        medium_renderer.render_preview_table(
+            preview_rows=[row], shown_rows=1, total_rows=1
+        )
         medium_output = medium_buffer.getvalue()
         self.assertIn("index", medium_output)
         self.assertIn("remove_count", medium_output)
@@ -159,14 +164,18 @@ class RenderingTests(unittest.TestCase):
             RenderConfig(no_color=True, stdout_is_tty=False, terminal_width=70),
             file=narrow_buffer,
         )
-        narrow_renderer.render_preview_table(preview_rows=[row], shown_rows=1, total_rows=1)
+        narrow_renderer.render_preview_table(
+            preview_rows=[row], shown_rows=1, total_rows=1
+        )
         narrow_output = narrow_buffer.getvalue()
         self.assertIn("Duplicate Preview", narrow_output)
         self.assertIn("Group", narrow_output)
 
     def test_auto_plain_output_when_not_tty(self) -> None:
         buffer = io.StringIO()
-        renderer = Renderer(RenderConfig(no_color=False, stdout_is_tty=False), file=buffer)
+        renderer = Renderer(
+            RenderConfig(no_color=False, stdout_is_tty=False), file=buffer
+        )
         renderer.render_error("Run failed", "sample details")
         output = buffer.getvalue()
         self.assertIn("Run failed", output)
