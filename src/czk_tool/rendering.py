@@ -184,9 +184,13 @@ class Renderer:
         table.add_row("Run Timestamp", timestamp)
         table.add_row("Media Types", ", ".join(media_targets))
         self.console.print(Panel(table, title="Run Overview", border_style="cyan"))
-        self.console.print("[dim]Full report paths are shown above; preview rows use compact names.[/dim]")
+        self.console.print(
+            "[dim]Full report paths are shown above; preview rows use compact names.[/dim]"
+        )
 
-    def render_media_header(self, *, media: MediaType, mode: Mode, command: list[str]) -> None:
+    def render_media_header(
+        self, *, media: MediaType, mode: Mode, command: list[str]
+    ) -> None:
         """Render media-specific header with full command text.
 
         Args:
@@ -368,4 +372,6 @@ class Renderer:
                     "SELECT * FROM duplicates_videos_expanded LIMIT 10;",
                 ]
             )
-        self.console.print(Panel("\n".join(lines), title="Analyze Session", border_style="green"))
+        self.console.print(
+            Panel("\n".join(lines), title="Analyze Session", border_style="green")
+        )

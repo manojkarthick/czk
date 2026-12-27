@@ -1,14 +1,10 @@
 from __future__ import annotations
 
-import unittest
+import sys
 import tempfile
+import unittest
 from pathlib import Path
 from unittest.mock import patch
-
-import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
 
 from czk_tool import cli
 from czk_tool.cli import parse_args
@@ -147,28 +143,38 @@ class CliArgTests(unittest.TestCase):
             parse_args(["test", "--tolerance", "21"])
 
     def test_main_does_not_render_combined_summary(self) -> None:
-        with patch.object(cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"), patch.object(
-            cli, "_run_one_media", return_value=_media_result()
-        ), patch.object(cli.Renderer, "render_run_header"), patch.object(
-            cli.Renderer, "render_combined_summary", create=True
-        ) as combined_mock:
+        with (
+            patch.object(
+                cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"
+            ),
+            patch.object(cli, "_run_one_media", return_value=_media_result()),
+            patch.object(cli.Renderer, "render_run_header"),
+            patch.object(
+                cli.Renderer, "render_combined_summary", create=True
+            ) as combined_mock,
+        ):
             exit_code = cli.main(["test", ".", "--media", "images", "--no-color"])
             self.assertEqual(exit_code, 0)
             combined_mock.assert_not_called()
 
     def test_main_analyze_runs_duckdb_after_scan(self) -> None:
-        with patch.object(cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"), patch.object(
-            cli, "ensure_duckdb_cli", return_value="/opt/homebrew/bin/duckdb"
-        ), patch.object(cli, "_run_one_media", return_value=_media_result()) as run_media_mock, patch.object(
-            cli, "collect_media_inventory", return_value=[]
-        ), patch.object(
-            cli, "build_expanded_rows", return_value=[]
-        ) as build_expanded_mock, patch.object(
-            cli, "launch_duckdb_session", return_value=0
-        ) as launch_mock, patch.object(
-            cli.Renderer, "render_run_header"
-        ), patch.object(
-            cli.Renderer, "render_duckdb_intro"
+        with (
+            patch.object(
+                cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"
+            ),
+            patch.object(
+                cli, "ensure_duckdb_cli", return_value="/opt/homebrew/bin/duckdb"
+            ),
+            patch.object(
+                cli, "_run_one_media", return_value=_media_result()
+            ) as run_media_mock,
+            patch.object(cli, "collect_media_inventory", return_value=[]),
+            patch.object(
+                cli, "build_expanded_rows", return_value=[]
+            ) as build_expanded_mock,
+            patch.object(cli, "launch_duckdb_session", return_value=0) as launch_mock,
+            patch.object(cli.Renderer, "render_run_header"),
+            patch.object(cli.Renderer, "render_duckdb_intro"),
         ):
             exit_code = cli.main(["analyze", ".", "--media", "images", "--no-color"])
             self.assertEqual(exit_code, 0)
@@ -182,66 +188,111 @@ class CliArgTests(unittest.TestCase):
             self.assertIn("duplicate_json_paths", launch_mock.call_args.kwargs)
 
     def test_main_execute_returns_nonzero_on_delete_failures(self) -> None:
-        with patch.object(cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"), patch.object(
-            cli, "_run_one_media", return_value=_media_result(["Failed to delete /tmp/x.jpg: denied"])
-        ), patch.object(cli.Renderer, "render_run_header"):
+        with (
+            patch.object(
+                cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"
+            ),
+            patch.object(
+                cli,
+                "_run_one_media",
+                return_value=_media_result(["Failed to delete /tmp/x.jpg: denied"]),
+            ),
+            patch.object(cli.Renderer, "render_run_header"),
+        ):
             exit_code = cli.main(["execute", ".", "--media", "images", "--no-color"])
             self.assertEqual(exit_code, 1)
 
     def test_main_only_execute_deletes(self) -> None:
         for mode, expected in (("test", False), ("analyze", False), ("execute", True)):
-            with self.subTest(mode=mode), patch.object(
-                cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"
-            ), patch.object(cli, "ensure_duckdb_cli", return_value="/opt/homebrew/bin/duckdb"), patch.object(
-                cli, "_scan_one_media", return_value=_media_result()
-            ) as scan_mock, patch.object(
-                cli, "build_preview_rows_from_csv", return_value=([], 0, 0)
-            ), patch.object(cli, "build_expanded_rows", return_value=[]), patch.object(
-                cli, "collect_media_inventory", return_value=[]
-            ), patch.object(cli, "launch_duckdb_session", return_value=0), patch.object(cli, "Renderer"):
+            with (
+                self.subTest(mode=mode),
+                patch.object(
+                    cli,
+                    "ensure_czkawka_cli",
+                    return_value="/opt/homebrew/bin/czkawka_cli",
+                ),
+                patch.object(
+                    cli, "ensure_duckdb_cli", return_value="/opt/homebrew/bin/duckdb"
+                ),
+                patch.object(
+                    cli, "_scan_one_media", return_value=_media_result()
+                ) as scan_mock,
+                patch.object(
+                    cli, "build_preview_rows_from_csv", return_value=([], 0, 0)
+                ),
+                patch.object(cli, "build_expanded_rows", return_value=[]),
+                patch.object(cli, "collect_media_inventory", return_value=[]),
+                patch.object(cli, "launch_duckdb_session", return_value=0),
+                patch.object(cli, "Renderer"),
+            ):
                 exit_code = cli.main([mode, ".", "--media", "images", "--no-color"])
                 self.assertEqual(exit_code, 0)
                 self.assertEqual(scan_mock.call_args.kwargs["delete"], expected)
 
     def test_main_analyze_missing_duckdb_returns_nonzero(self) -> None:
-        with patch.object(cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"), patch.object(
-            cli, "ensure_duckdb_cli", side_effect=RuntimeError("duckdb CLI is missing")
+        with (
+            patch.object(
+                cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"
+            ),
+            patch.object(
+                cli,
+                "ensure_duckdb_cli",
+                side_effect=RuntimeError("duckdb CLI is missing"),
+            ),
         ):
             exit_code = cli.main(["analyze", ".", "--media", "images", "--no-color"])
             self.assertEqual(exit_code, 1)
 
     def test_main_viz_opens_browser_and_skips_terminal_tables(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir, patch.object(
-            cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"
-        ), patch.object(
-            cli,
-            "_scan_one_media",
-            return_value=cli._MediaRunResult(
-                command=["/opt/homebrew/bin/czkawka_cli", "image"],
-                exit_code=0,
-                summary=cli.MediaSummary(
-                    total_found=10,
-                    duplicate_groups=2,
-                    duplicates_to_remove=3,
-                    after_remove_estimate=7,
-                ),
-                json_path=Path("/tmp/demo-images.json"),
-                csv_path=Path("/tmp/demo-images.csv"),
-                delete_failures=[],
+        with (
+            tempfile.TemporaryDirectory() as tmp_dir,
+            patch.object(
+                cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"
             ),
-        ) as scan_mock, patch.object(
-            cli, "build_visual_rows_from_csv", return_value=([], 0, 0)
-        ) as build_visual_mock, patch.object(
-            cli, "load_duplicate_groups", return_value=[]
-        ), patch.object(
-            cli, "build_html_report", return_value="<html><body>report</body></html>"
-        ), patch.object(
-            cli.webbrowser, "open", return_value=True
-        ) as browser_open_mock, patch.object(
-            cli.Renderer, "render_run_header"
-        ) as run_header_mock:
+            patch.object(
+                cli,
+                "_scan_one_media",
+                return_value=cli._MediaRunResult(
+                    command=["/opt/homebrew/bin/czkawka_cli", "image"],
+                    exit_code=0,
+                    summary=cli.MediaSummary(
+                        total_found=10,
+                        duplicate_groups=2,
+                        duplicates_to_remove=3,
+                        after_remove_estimate=7,
+                    ),
+                    json_path=Path("/tmp/demo-images.json"),
+                    csv_path=Path("/tmp/demo-images.csv"),
+                    delete_failures=[],
+                ),
+            ) as scan_mock,
+            patch.object(
+                cli, "build_visual_rows_from_csv", return_value=([], 0, 0)
+            ) as build_visual_mock,
+            patch.object(cli, "load_duplicate_groups", return_value=[]),
+            patch.object(
+                cli,
+                "build_html_report",
+                return_value="<html><body>report</body></html>",
+            ),
+            patch.object(
+                cli.webbrowser, "open", return_value=True
+            ) as browser_open_mock,
+            patch.object(cli.Renderer, "render_run_header") as run_header_mock,
+        ):
             exit_code = cli.main(
-                ["viz", ".", "--media", "images", "--top", "1", "--all", "--out-dir", tmp_dir, "--no-color"]
+                [
+                    "viz",
+                    ".",
+                    "--media",
+                    "images",
+                    "--top",
+                    "1",
+                    "--all",
+                    "--out-dir",
+                    tmp_dir,
+                    "--no-color",
+                ]
             )
 
             self.assertEqual(exit_code, 0)
@@ -262,12 +313,15 @@ class CliArgTests(unittest.TestCase):
         self.assertEqual(out_dir, Path("/tmp/czk-temp/czk-reports").resolve())
 
     def test_main_uses_default_temp_out_dir_when_omitted(self) -> None:
-        with patch.object(cli.tempfile, "gettempdir", return_value="/tmp/czk-temp"), patch.object(
-            cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"
-        ), patch.object(
-            cli, "_run_one_media", return_value=_media_result()
-        ) as run_media_mock, patch.object(
-            cli.Renderer, "render_run_header"
+        with (
+            patch.object(cli.tempfile, "gettempdir", return_value="/tmp/czk-temp"),
+            patch.object(
+                cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"
+            ),
+            patch.object(
+                cli, "_run_one_media", return_value=_media_result()
+            ) as run_media_mock,
+            patch.object(cli.Renderer, "render_run_header"),
         ):
             exit_code = cli.main(["test", ".", "--media", "images", "--no-color"])
             self.assertEqual(exit_code, 0)
@@ -277,23 +331,43 @@ class CliArgTests(unittest.TestCase):
             )
 
     def test_main_uses_explicit_out_dir_override(self) -> None:
-        with patch.object(cli.tempfile, "gettempdir", return_value="/tmp/czk-temp"), patch.object(
-            cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"
-        ), patch.object(
-            cli, "_run_one_media", return_value=_media_result()
-        ) as run_media_mock, patch.object(
-            cli.Renderer, "render_run_header"
+        with (
+            patch.object(cli.tempfile, "gettempdir", return_value="/tmp/czk-temp"),
+            patch.object(
+                cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"
+            ),
+            patch.object(
+                cli, "_run_one_media", return_value=_media_result()
+            ) as run_media_mock,
+            patch.object(cli.Renderer, "render_run_header"),
         ):
             exit_code = cli.main(
-                ["test", ".", "--media", "images", "--out-dir", "/tmp/custom", "--no-color"]
+                [
+                    "test",
+                    ".",
+                    "--media",
+                    "images",
+                    "--out-dir",
+                    "/tmp/custom",
+                    "--no-color",
+                ]
             )
             self.assertEqual(exit_code, 0)
-            self.assertEqual(run_media_mock.call_args.kwargs["out_dir"], Path("/tmp/custom").resolve())
+            self.assertEqual(
+                run_media_mock.call_args.kwargs["out_dir"],
+                Path("/tmp/custom").resolve(),
+            )
 
     def test_main_all_overrides_top_for_terminal_preview(self) -> None:
-        with patch.object(cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"), patch.object(
-            cli, "_run_one_media", return_value=_media_result()
-        ) as run_media_mock, patch.object(cli.Renderer, "render_run_header"):
+        with (
+            patch.object(
+                cli, "ensure_czkawka_cli", return_value="/opt/homebrew/bin/czkawka_cli"
+            ),
+            patch.object(
+                cli, "_run_one_media", return_value=_media_result()
+            ) as run_media_mock,
+            patch.object(cli.Renderer, "render_run_header"),
+        ):
             exit_code = cli.main(
                 ["test", ".", "--media", "images", "--top", "5", "--all", "--no-color"]
             )

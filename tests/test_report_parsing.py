@@ -6,11 +6,6 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
 from czk_tool import report
 from czk_tool.report import build_rows, delete_marked_files, load_duplicate_groups
 
@@ -100,8 +95,16 @@ class ReportParsingTests(unittest.TestCase):
     def test_size_and_date_tie_keeps_lexicographically_first_path(self) -> None:
         groups = [
             [
-                {"path": "/tmp/library/images/file_b.jpg", "size": 100, "modified_date": 5},
-                {"path": "/tmp/library/images/file_a.jpg", "size": 100, "modified_date": 5},
+                {
+                    "path": "/tmp/library/images/file_b.jpg",
+                    "size": 100,
+                    "modified_date": 5,
+                },
+                {
+                    "path": "/tmp/library/images/file_a.jpg",
+                    "size": 100,
+                    "modified_date": 5,
+                },
             ]
         ]
 
@@ -118,9 +121,11 @@ class ReportParsingTests(unittest.TestCase):
                 ]
             ]
         )
-        with patch.object(report.Path, "is_file", return_value=True), patch.object(
-            report.Path, "exists", return_value=True
-        ), patch.object(report, "send2trash") as trash_mock:
+        with (
+            patch.object(report.Path, "is_file", return_value=True),
+            patch.object(report.Path, "exists", return_value=True),
+            patch.object(report, "send2trash") as trash_mock,
+        ):
             failures = delete_marked_files(rows)
 
         self.assertEqual(failures, [])
@@ -145,7 +150,6 @@ class ReportParsingTests(unittest.TestCase):
             self.assertEqual(len(failures), 1)
             self.assertTrue(remove_path.exists())
 
-
     def test_delete_marked_files_reports_trash_errors(self) -> None:
         rows = build_rows(
             [
@@ -155,15 +159,19 @@ class ReportParsingTests(unittest.TestCase):
                 ]
             ]
         )
-        with patch.object(report.Path, "is_file", return_value=True), patch.object(
-            report.Path, "exists", return_value=True
-        ), patch.object(report, "send2trash", side_effect=OSError("trash unavailable")):
+        with (
+            patch.object(report.Path, "is_file", return_value=True),
+            patch.object(report.Path, "exists", return_value=True),
+            patch.object(
+                report, "send2trash", side_effect=OSError("trash unavailable")
+            ),
+        ):
             failures = delete_marked_files(rows)
 
         self.assertEqual(len(failures), 1)
         self.assertIn("/tmp/library/remove.jpg", failures[0])
         self.assertIn("trash unavailable", failures[0])
 
+
 if __name__ == "__main__":
     unittest.main()
-

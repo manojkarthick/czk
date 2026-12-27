@@ -5,11 +5,12 @@ import re
 import sys
 import tempfile
 import webbrowser
-from importlib.metadata import version
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from importlib.metadata import version
 from pathlib import Path
-from typing import Any, Literal, Sequence, cast
+from typing import Any, Literal, cast
 
 from .counting import MediaType, count_media_files
 from .czkawka import (
@@ -46,22 +47,22 @@ RenderMode = Literal["test", "execute", "analyze"]
 # hash size (e.g. "High" = 2 for hash_size 8, but 20 for hash_size 64).
 # Source: https://github.com/qarmin/czkawka/blob/28ae8bae1ebe9858b395364386aefba6bcd40c45/czkawka_core/src/tools/similar_images/mod.rs#L26-L31
 # Ordered from most strict to most lenient.
-_SIMILARITY_PRESETS: list[dict[str, int]] = [
-    {"name": "VeryHigh",  "hash_8": 1,  "hash_16": 2,  "hash_32": 4,  "hash_64": 6},
-    {"name": "High",      "hash_8": 2,  "hash_16": 5,  "hash_32": 10, "hash_64": 20},
-    {"name": "Medium",    "hash_8": 5,  "hash_16": 15, "hash_32": 20, "hash_64": 40},
-    {"name": "Small",     "hash_8": 7,  "hash_16": 30, "hash_32": 40, "hash_64": 40},
-    {"name": "VerySmall", "hash_8": 14, "hash_16": 40, "hash_32": 40, "hash_64": 40},
-    {"name": "Minimal",   "hash_8": 40, "hash_16": 40, "hash_32": 40, "hash_64": 40},
-]
-
-_SIMILARITY_LOOKUP: dict[tuple[str, int], int] = {
-    (p["name"], size): p[f"hash_{size}"]
-    for p in _SIMILARITY_PRESETS
-    for size in (8, 16, 32, 64)
+_SIMILARITY_PRESETS: dict[str, dict[int, int]] = {
+    "VeryHigh": {8: 1, 16: 2, 32: 4, 64: 6},
+    "High": {8: 2, 16: 5, 32: 10, 64: 20},
+    "Medium": {8: 5, 16: 15, 32: 20, 64: 40},
+    "Small": {8: 7, 16: 30, 32: 40, 64: 40},
+    "VerySmall": {8: 14, 16: 40, 32: 40, 64: 40},
+    "Minimal": {8: 40, 16: 40, 32: 40, 64: 40},
 }
 
-IMAGE_SIMILARITY_CHOICES = ("Original", *(p["name"] for p in _SIMILARITY_PRESETS))
+_SIMILARITY_LOOKUP: dict[tuple[str, int], int] = {
+    (name, size): max_diff
+    for name, sizes in _SIMILARITY_PRESETS.items()
+    for size, max_diff in sizes.items()
+}
+
+IMAGE_SIMILARITY_CHOICES = ("Original", *_SIMILARITY_PRESETS)
 
 
 def _resolve_similarity(preset: str, hash_size: int) -> int:
@@ -77,6 +78,7 @@ def _resolve_similarity(preset: str, hash_size: int) -> int:
     if preset == "Original":
         return 0
     return _SIMILARITY_LOOKUP[(preset, hash_size)]
+
 
 IMAGE_HASH_ALG_CHOICES = (
     "Mean",
@@ -300,7 +302,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _add_common_arguments(test_parser)
 
-    execute_parser = subparsers.add_parser("execute", help="Move duplicates to the OS trash.")
+    execute_parser = subparsers.add_parser(
+        "execute", help="Move duplicates to the OS trash."
+    )
     _add_common_arguments(execute_parser)
 
     analyze_parser = subparsers.add_parser(
@@ -496,7 +500,9 @@ def _scan_one_media(
     write_csv(rows, csv_path)
     delete_failures = delete_marked_files(rows) if delete else []
 
-    summary = build_summary(total_found=total_found, duplicate_groups=len(groups), rows=rows)
+    summary = build_summary(
+        total_found=total_found, duplicate_groups=len(groups), rows=rows
+    )
     return _MediaRunResult(
         command=command,
         exit_code=completed.returncode,
@@ -565,7 +571,9 @@ def _run_one_media(
     renderer.render_summary(result.summary)
     renderer.render_artifacts(json_path=result.json_path, csv_path=result.csv_path)
 
-    preview_rows, total_rows, shown_rows = build_preview_rows_from_csv(result.csv_path, top=top)
+    preview_rows, total_rows, shown_rows = build_preview_rows_from_csv(
+        result.csv_path, top=top
+    )
     renderer.render_preview_table(
         preview_rows=preview_rows,
         shown_rows=shown_rows,
@@ -635,7 +643,9 @@ def _run_viz(
         )
         groups = load_duplicate_groups(result.json_path)
         metadata_by_path = _build_viz_metadata(groups)
-        visual_rows, total_rows, shown_rows = build_visual_rows_from_csv(result.csv_path, top=top)
+        visual_rows, total_rows, shown_rows = build_visual_rows_from_csv(
+            result.csv_path, top=top
+        )
         sections.append(
             VizMediaSection(
                 media=media,
@@ -651,7 +661,9 @@ def _run_viz(
             )
         )
 
-    html_path = _build_html_artifact_path(out_dir=out_dir, base_name=base_name, timestamp=timestamp)
+    html_path = _build_html_artifact_path(
+        out_dir=out_dir, base_name=base_name, timestamp=timestamp
+    )
     html_content = build_html_report(
         run_context=VizRunContext(
             run_mode="VIZ (DRY RUN)",
@@ -769,14 +781,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     """
     args = parse_args(argv)
     mode = cast(Mode, args.command)
-    render_config = RenderConfig(no_color=args.no_color, stdout_is_tty=sys.stdout.isatty())
+    render_config = RenderConfig(
+        no_color=args.no_color, stdout_is_tty=sys.stdout.isatty()
+    )
     renderer = Renderer(render_config)
 
     try:
         czkawka_executable = ensure_czkawka_cli()
         target_dir = Path(args.directory).expanduser().resolve()
         if not target_dir.exists() or not target_dir.is_dir():
-            raise RuntimeError(f"Directory does not exist or is not a directory: {target_dir}")
+            raise RuntimeError(
+                f"Directory does not exist or is not a directory: {target_dir}"
+            )
 
         out_dir = _resolve_out_dir(args.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)

@@ -5,7 +5,6 @@ import subprocess
 import unittest
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED_SUFFIXES = {".py", ".md", ".sh", ".toml", ".yaml", ".yml", ".json", ".txt"}
 SKIP_FILES = {"tests/test_privacy_guard.py"}
@@ -63,4 +62,3 @@ class PrivacyGuardTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

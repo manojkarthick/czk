@@ -3,12 +3,11 @@ from __future__ import annotations
 import csv
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-
-import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -130,9 +129,13 @@ class DuckdbShellTests(unittest.TestCase):
 
             captured: dict[str, object] = {}
 
-            def fake_run(command: list[str], check: bool) -> subprocess.CompletedProcess[str]:
+            def fake_run(
+                command: list[str], check: bool
+            ) -> subprocess.CompletedProcess[str]:
                 captured["command"] = command
-                read_command = next(part for part in command if part.startswith(".read "))
+                read_command = next(
+                    part for part in command if part.startswith(".read ")
+                )
                 init_path_text = read_command[len(".read ") :].strip()
                 if init_path_text.startswith('"') and init_path_text.endswith('"'):
                     init_path_text = init_path_text[1:-1]

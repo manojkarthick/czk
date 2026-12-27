@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
 
 [project]
 name = "czk-tool"
@@ -16,13 +16,16 @@ dependencies = [
 [project.scripts]
 czk = "czk_tool.cli:main"
 
-[tool.setuptools]
-package-dir = {"" = "src"}
+[tool.ruff]
+src = ["src"]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
 
 [dependency-groups]
 dev = [
     "pytest>=9.0.2",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]

@@ -171,7 +171,7 @@ def _format_modified(modified_epoch: int | None) -> str:
         timestamp /= 1000
     try:
         return datetime.fromtimestamp(timestamp).strftime("%Y-%m-%d %H:%M:%S")
-    except (OSError, OverflowError, ValueError):
+    except OSError, OverflowError, ValueError:
         return "-"
 
 
@@ -205,7 +205,9 @@ def _render_media_metadata(media: MediaType, metadata: MediaItemMetadata | None)
         HTML metadata fragment.
     """
     size_text = _escape(_format_size(None if metadata is None else metadata.size_bytes))
-    modified_text = _escape(_format_modified(None if metadata is None else metadata.modified_epoch))
+    modified_text = _escape(
+        _format_modified(None if metadata is None else metadata.modified_epoch)
+    )
     resolution_text = _escape(_format_resolution(media, metadata))
     return (
         '<div class="media-details">'
@@ -264,7 +266,9 @@ def _build_search_index(row: DuplicateVisualRow) -> str:
         names.append(keep_name)
     names.extend(
         name
-        for name in (_file_name_for_search(remove_path) for remove_path in row.files_to_remove)
+        for name in (
+            _file_name_for_search(remove_path) for remove_path in row.files_to_remove
+        )
         if name
     )
     return " ".join(names)
@@ -294,7 +298,9 @@ def _render_media_item(
     preview_html = '<div class="preview-unavailable">Preview unavailable</div>'
     if uri is not None and _path_exists(path_value):
         if media == "images":
-            preview_html = f'<img src="{_escape(uri)}" alt="{file_name_text}" loading="lazy">'
+            preview_html = (
+                f'<img src="{_escape(uri)}" alt="{file_name_text}" loading="lazy">'
+            )
         else:
             preview_html = (
                 '<video controls preload="metadata" muted>'
@@ -375,8 +381,8 @@ def _render_search_controls(section_dom_id: str, search_input_id: str) -> str:
         f'<label class="search-label" for="{_escape(search_input_id)}">Search filenames</label>'
         f'<input id="{_escape(search_input_id)}" class="search-input" type="search" '
         'placeholder="Partial match across keep and remove files" '
-        f'oninput="czkFilterCards(\'{section_dom_id}\', \'{search_input_id}\', \'{section_dom_id}-page-size\', \'{section_dom_id}-page-status\', \'{section_dom_id}-page-first\', \'{section_dom_id}-page-prev\', \'{section_dom_id}-page-next\', \'{section_dom_id}-page-last\')">'
-        f'<button type="button" class="control-btn" onclick="czkClearCardSearch(\'{section_dom_id}\', \'{search_input_id}\', \'{section_dom_id}-page-size\', \'{section_dom_id}-page-status\', \'{section_dom_id}-page-first\', \'{section_dom_id}-page-prev\', \'{section_dom_id}-page-next\', \'{section_dom_id}-page-last\')">Clear</button>'
+        f"oninput=\"czkFilterCards('{section_dom_id}', '{search_input_id}', '{section_dom_id}-page-size', '{section_dom_id}-page-status', '{section_dom_id}-page-first', '{section_dom_id}-page-prev', '{section_dom_id}-page-next', '{section_dom_id}-page-last')\">"
+        f"<button type=\"button\" class=\"control-btn\" onclick=\"czkClearCardSearch('{section_dom_id}', '{search_input_id}', '{section_dom_id}-page-size', '{section_dom_id}-page-status', '{section_dom_id}-page-first', '{section_dom_id}-page-prev', '{section_dom_id}-page-next', '{section_dom_id}-page-last')\">Clear</button>"
         "</div>"
     )
 
@@ -405,19 +411,19 @@ def _render_pagination_controls(section_dom_id: str, total_cards: int) -> str:
         '<div class="pagination-controls">'
         f'<label class="search-label" for="{_escape(page_size_id)}">Items per page</label>'
         f'<select id="{_escape(page_size_id)}" class="page-size-select" '
-        f'onchange="czkFilterCards(\'{section_dom_id}\', \'{section_dom_id}-search\', \'{page_size_id}\', \'{page_status_id}\', \'{page_first_id}\', \'{page_prev_id}\', \'{page_next_id}\', \'{page_last_id}\')">'
+        f"onchange=\"czkFilterCards('{section_dom_id}', '{section_dom_id}-search', '{page_size_id}', '{page_status_id}', '{page_first_id}', '{page_prev_id}', '{page_next_id}', '{page_last_id}')\">"
         '<option value="25" selected>25</option>'
         '<option value="50">50</option>'
         '<option value="100">100</option>'
         "</select>"
         f'<button type="button" id="{_escape(page_first_id)}" class="control-btn" '
-        f'onclick="czkJumpPage(\'{section_dom_id}\', \'{section_dom_id}-search\', \'{page_size_id}\', \'{page_status_id}\', \'{page_first_id}\', \'{page_prev_id}\', \'{page_next_id}\', \'{page_last_id}\', \'first\')"{prev_disabled_attr}>First</button>'
+        f"onclick=\"czkJumpPage('{section_dom_id}', '{section_dom_id}-search', '{page_size_id}', '{page_status_id}', '{page_first_id}', '{page_prev_id}', '{page_next_id}', '{page_last_id}', 'first')\"{prev_disabled_attr}>First</button>"
         f'<button type="button" id="{_escape(page_prev_id)}" class="control-btn" '
-        f'onclick="czkChangePage(\'{section_dom_id}\', \'{section_dom_id}-search\', \'{page_size_id}\', \'{page_status_id}\', \'{page_first_id}\', \'{page_prev_id}\', \'{page_next_id}\', \'{page_last_id}\', -1)"{prev_disabled_attr}>Previous</button>'
+        f"onclick=\"czkChangePage('{section_dom_id}', '{section_dom_id}-search', '{page_size_id}', '{page_status_id}', '{page_first_id}', '{page_prev_id}', '{page_next_id}', '{page_last_id}', -1)\"{prev_disabled_attr}>Previous</button>"
         f'<button type="button" id="{_escape(page_next_id)}" class="control-btn" '
-        f'onclick="czkChangePage(\'{section_dom_id}\', \'{section_dom_id}-search\', \'{page_size_id}\', \'{page_status_id}\', \'{page_first_id}\', \'{page_prev_id}\', \'{page_next_id}\', \'{page_last_id}\', 1)"{next_disabled_attr}>Next</button>'
+        f"onclick=\"czkChangePage('{section_dom_id}', '{section_dom_id}-search', '{page_size_id}', '{page_status_id}', '{page_first_id}', '{page_prev_id}', '{page_next_id}', '{page_last_id}', 1)\"{next_disabled_attr}>Next</button>"
         f'<button type="button" id="{_escape(page_last_id)}" class="control-btn" '
-        f'onclick="czkJumpPage(\'{section_dom_id}\', \'{section_dom_id}-search\', \'{page_size_id}\', \'{page_status_id}\', \'{page_first_id}\', \'{page_prev_id}\', \'{page_next_id}\', \'{page_last_id}\', \'last\')"{next_disabled_attr}>Last</button>'
+        f"onclick=\"czkJumpPage('{section_dom_id}', '{section_dom_id}-search', '{page_size_id}', '{page_status_id}', '{page_first_id}', '{page_prev_id}', '{page_next_id}', '{page_last_id}', 'last')\"{next_disabled_attr}>Last</button>"
         f'<span id="{_escape(page_status_id)}" class="page-status">Page 1 of {total_pages}</span>'
         "</div>"
     )
@@ -485,7 +491,7 @@ def _render_duplicate_cards(
         )
     return (
         f'<div id="{_escape(section_dom_id)}" class="dup-cards" data-page="1">'
-        f'{"".join(cards)}'
+        f"{''.join(cards)}"
         '<p class="search-empty" hidden>No duplicate groups match this search.</p>'
         "</div>"
     )
@@ -512,7 +518,9 @@ def _render_media_section(section: VizMediaSection, section_index: int) -> str:
     )
     controls_html = _render_card_controls(section_dom_id)
     search_html = _render_search_controls(section_dom_id, search_input_id)
-    pagination_html = _render_pagination_controls(section_dom_id, len(section.visual_rows))
+    pagination_html = _render_pagination_controls(
+        section_dom_id, len(section.visual_rows)
+    )
     if not section.visual_rows:
         cards_html = '<p class="empty">(no duplicate rows)</p>'
         controls_html = ""
@@ -560,7 +568,8 @@ def build_html_report(
     """
     media_labels = ", ".join(run_context.media_targets)
     rendered_sections = "".join(
-        _render_media_section(section, index) for index, section in enumerate(media_sections, start=1)
+        _render_media_section(section, index)
+        for index, section in enumerate(media_sections, start=1)
     )
     return (
         "<!doctype html>"
