@@ -42,3 +42,18 @@ jobs:
     with:
       version: ${{ needs.release-please.outputs.version }}
     secrets: inherit
+
+  homebrew:
+    needs: [release-please, publish]
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    permissions:
+      contents: read
+    uses: manojkarthick/homebrew-tap/.github/workflows/bump-python-formula.yml@master
+    with:
+      formula: czk
+      package-name: czk-tool
+      version: ${{ needs.release-please.outputs.version }}
+      python-version: "3.14"
+      template-path: .github/templates/czk.rb.tmpl
+    secrets:
+      tap-token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
